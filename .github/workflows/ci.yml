@@ -1,0 +1,48 @@
+name: PyAnvil CI & SARIF Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run pytest suite
+        run: uv run pytest -v
+
+      - name: Run ruff lint & Bandit security checks
+        run: uv run ruff check src tests benchmarks
+
+      - name: Verify standalone Last-30% & Native Speed showcase
+        run: uv run python benchmarks/verify_last30_and_native_showcase.py
+
+      - name: Run self-scan CI gate & generate SARIF 2.1.0
+        run: |
+          uv run pyanvil scan \
+            --target ./src \
+            --sarif pyanvil_artifacts/sarif/self.sarif \
+            --ci-gate
+
+      - name: Upload SARIF 2.1.0 results to GitHub Code Scanning
+        if: always() && hashFiles('pyanvil_artifacts/sarif/self.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: pyanvil_artifacts/sarif/self.sarif

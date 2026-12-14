@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+  <title>PyAnvil — Deterministic Last-30% &amp; Native Speed Gate for AI-Built Python</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge">Apache-2.0 Open-Core • Python 3.12+ • Stdio MCP Server</div>
+      <h1>PyAnvil</h1>
+      <p class="subtitle">
+        Break the 70% AI coding wall. Lock working FastAPI routes, catch bill-burner &amp; IDOR holes before launch, and falsify native C/Rust speed claims with bare-metal precision.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/sirwonka/pyanvil">View on GitHub</a>
+        <a class="btn secondary" href="mailto:sirwonka.dev@gmail.com?subject=PyAnvil%20Pro%20%2F%20R%26D%20Inquiry">Pro &amp; R&amp;D Lab Tiers</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid">
+      <article class="card">
+        <h2>1. Behavioral Ratchet</h2>
+        <p>Locks HTTP status codes, JSON schema skeletons, function invariants, and latency budgets into <code>pyanvil.lock.json</code> so AI edits cannot silently break working features.</p>
+      </article>
+      <article class="card">
+        <h2>2. 4-Hole SaaS Breaker</h2>
+        <p>AST-scans for blocking I/O in <code>async def</code>, N+1 loops, and unscoped SQL; probes live ASGI routes for unauthenticated AI/Stripe endpoints, IDOR, and 500 leaks.</p>
+      </article>
+      <article class="card">
+        <h2>3. Spec-to-Silicon Gate</h2>
+        <p>Falsifies native offloads for numerical parity (<code>max_atol</code>), crossover speedup, <code>p99</code>, and memory multipliers, plus catches controller deadlocks and limit cycles.</p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="cli" type="button">CLI Quickstart</button>
+        <button class="tab-btn" data-tab="mcp" type="button">MCP Config</button>
+        <button class="tab-btn" data-tab="bench" type="button">Verified Benchmarks</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-cli">
+<pre><code>uv sync --extra dev
+uv run pyanvil scan --target ./src --sarif pyanvil_artifacts/sarif/self.sarif --ci-gate
+uv run pyanvil probe --app my_app.main:app --ci-gate
+uv run pyanvil ratchet lock --app my_app.main:app --lockfile pyanvil.lock.json
+uv run pyanvil ratchet check --app my_app.main:app --lockfile pyanvil.lock.json --ci-gate</code></pre>
+      </div>
+
+      <div class="tab-panel" id="tab-mcp">
+<pre><code>{
+  "mcpServers": {
+    "pyanvil": {
+      "command": "uv",
+      "args": ["run", "--project", "/path/to/pyanvil", "pyanvil", "mcp"]
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="tab-panel" id="tab-bench">
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>Gate 1/2 Claim</th><th>Bare-Metal / Verifier Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>AVX2 Slab Crossover (128 KiB)</td><td>&gt;= 2.5x vs memcpy</td><td><strong>2.99x</strong> vs C memcpy (<strong>10.71x</strong> vs Python copy)</td></tr>
+            <tr><td>EBR Pin Ordering (x86-64)</td><td>Release + Acquire</td><td>Caught StoreLoad UAF -&gt; <strong>SeqCst xchg (3.26 ns)</strong></td></tr>
+            <tr><td>EMA Hysteresis Controller</td><td>Settle &lt;= 15 ticks</td><td>Caught v1 deadlock &amp; v2 limit cycle -&gt; <strong>v3 [4096]</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pricing">
+      <h2>Open-Core vs. Commercial Tiers</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Open-Core CLI &amp; MCP (Free / Apache-2.0)</h3>
+          <p>Full AST scanner, ASGI 4-hole prober, behavioral ratchet, SARIF 2.1.0, and stdio MCP server for solo builders and CI pipelines.</p>
+        </div>
+        <div class="card">
+          <h3>Pro ($29/mo) &amp; R&amp;D Lab ($79/mo)</h3>
+          <p>Automated Rust/PyO3 &amp; C++ AVX2 offload packs, pre-launch signed SaaS audit scorecards, and multi-arch crossover CI runners. <a href="mailto:sirwonka.dev@gmail.com?subject=PyAnvil%20Pro%20Inquiry">Contact sirwonka.dev@gmail.com</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>PyAnvil • Built by <a href="https://github.com/sirwonka">sirwonka</a> • Apache-2.0</p>
+  </footer>
+</body>
+</html>
