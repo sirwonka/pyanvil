@@ -1,10 +1,19 @@
+<p align="center"><img src="assets/hero-banner.png" alt="PyAnvil — Ship the last 30% of AI-built Python" width="100%"></p>
+
+<p align="center">
+  <a href="https://github.com/sirwonka/pyanvil/actions/workflows/ci.yml"><img src="https://github.com/sirwonka/pyanvil/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License: Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-3776ab.svg" alt="Python 3.12+">
+  <img src="https://img.shields.io/badge/MCP-stdio%20server-0ea5e9.svg" alt="MCP Server">
+  <img src="https://img.shields.io/badge/SARIF-2.1.0-22c55e.svg" alt="SARIF 2.1.0">
+  <a href="https://sirwonka.github.io/pyanvil/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-0b0f17.svg" alt="Live Docs"></a>
+</p>
+
 # PyAnvil
 
-**Deterministic "Last-30%" Ratchet, SaaS Security Breaker & Native Speed Gate for AI-Built Python.**
+**Deterministic "Last-30%" Ratchet, SaaS Security Breaker & Native Speed Gate for AI-Built Python ([Live Docs](https://sirwonka.github.io/pyanvil/)).**
 
-Python isn't losing to Rust because of syntax—it stalls when AI coding agents write **un-ratcheted, untyped, slow Python** that demos well at 70% and collapses into regressions, unauthenticated bill-burner endpoints, and $O(N)$ event-loop stalls at 95%.
-
-`pyanvil` replaces stochastic *"AI reviewing AI"* with **three deterministic execution gates** and a zero-dependency **stdio MCP server** (`pyanvil mcp`) so Claude Code, Cursor, Codex, and Antigravity cannot declare a task done until your code passes real runtime verification.
+Vibe coding gets FastAPI and Python prototypes to 70% fast, then stalls when AI coding agents introduce silent regressions, unauthenticated bill-burner endpoints, or $O(N)$ event-loop stalls. `pyanvil` replaces stochastic *"AI reviewing AI"* with **deterministic regression testing, AST/ASGI security probing, native speed falsification, and a zero-dependency stdio MCP server** (`pyanvil mcp`) so Claude Code, Cursor, Codex, and Antigravity cannot finish until your code passes real runtime gates.
 
 ---
 

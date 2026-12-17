@@ -1,25 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
-  <title>PyAnvil — Deterministic Last-30% &amp; Native Speed Gate for AI-Built Python</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none';" />
+  <title>PyAnvil — Ship the Last 30% of AI-Built Python | Regression Ratchet, SaaS Breaker &amp; MCP Gate</title>
+  <meta name="description" content="Deterministic last-30% gate for AI-built Python: FastAPI regression ratchet, unauth/IDOR/500 SaaS breaker, native speed falsifier, SARIF 2.1.0 &amp; MCP." />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="canonical" href="https://sirwonka.github.io/pyanvil/" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <!-- OpenGraph -->
+  <meta property="og:title" content="PyAnvil — Ship the Last 30% of AI-Built Python" />
+  <meta property="og:description" content="Break the 70% vibe-coding wall. Lock FastAPI contracts, catch unauthed bill-burner &amp; IDOR holes, and falsify native speed claims with deterministic gates." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sirwonka.github.io/pyanvil/" />
+  <meta property="og:image" content="https://sirwonka.github.io/pyanvil/social-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:alt" content="PyAnvil 3D forge anvil — Regression Ratchet, 4-Hole SaaS Breaker, and Native Speed Gate" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PyAnvil — Ship the Last 30% of AI-Built Python" />
+  <meta name="twitter:description" content="FastAPI regression ratchet, unauth/IDOR/500 SaaS breaker, native speed falsifier, SARIF 2.1.0 &amp; stdio MCP server." />
+  <meta name="twitter:image" content="https://sirwonka.github.io/pyanvil/social-preview.png" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PyAnvil",
+    "softwareVersion": "0.1.0",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS, Windows",
+    "license": "https://opensource.org/licenses/Apache-2.0",
+    "url": "https://sirwonka.github.io/pyanvil/",
+    "codeRepository": "https://github.com/sirwonka/pyanvil",
+    "keywords": "python, fastapi, asgi, mcp, model-context-protocol, ai-coding, vibe-coding, regression-testing, sarif, appsec, static-analysis, benchmarking",
+    "description": "Deterministic last-30% gate for AI-built Python: FastAPI regression ratchet, unauth/IDOR/500 SaaS breaker, native speed falsifier, SARIF 2.1.0 & stdio MCP server.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="hero">
-    <div class="container">
-      <div class="badge">Apache-2.0 Open-Core • Python 3.12+ • Stdio MCP Server</div>
-      <h1>PyAnvil</h1>
-      <p class="subtitle">
-        Break the 70% AI coding wall. Lock working FastAPI routes, catch bill-burner &amp; IDOR holes before launch, and falsify native C/Rust speed claims with bare-metal precision.
-      </p>
-      <div class="cta-row">
-        <a class="btn primary" href="https://github.com/sirwonka/pyanvil">View on GitHub</a>
-        <a class="btn secondary" href="mailto:sirwonka.dev@gmail.com?subject=PyAnvil%20Pro%20%2F%20R%26D%20Inquiry">Pro &amp; R&amp;D Lab Tiers</a>
+    <video class="hero-video" autoplay muted loop playsinline poster="hero-poster.jpg">
+      <source src="hero-loop.webm" type="video/webm" />
+      <source src="hero-loop.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-scrim"></div>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="badge">Apache-2.0 Open-Core • Python 3.12+ • Stdio MCP Server</div>
+        <h1>Ship the last 30% of AI-built Python.</h1>
+        <p class="subtitle">
+          Escape the 70% prototype wall—where AI edits trigger <em>&ldquo;fix one bug, break two&rdquo;</em> regressions, ship <em>&ldquo;unauthed bill-burner endpoints&rdquo;</em>, or turn your backend <em>&ldquo;slow af&rdquo;</em>.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn primary" href="https://github.com/sirwonka/pyanvil">View on GitHub</a>
+          <div class="copy-box">
+            <code id="install-cmd">uvx --from git+https://github.com/sirwonka/pyanvil pyanvil mcp</code>
+            <button id="copy-btn" class="copy-btn" type="button" aria-label="Copy install command">Copy</button>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <span class="stat-pill"><strong>18/18</strong> tests passing</span>
+          <span class="stat-pill"><strong>2.47&times;</strong> pure-Python &rarr; C-buffer crossover</span>
+          <span class="stat-pill"><strong>0</strong> self-scan findings</span>
+          <span class="stat-pill muted"><strong>2.99&times;&ndash;5.63&times;</strong> vs memcpy (bare-metal AVX2 harness)</span>
+        </div>
       </div>
+
+      <aside class="terminal-card" aria-label="Live pyanvil probe terminal output">
+        <div class="terminal-bar">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="terminal-title">pyanvil probe --app vibe_app:app --ci-gate</span>
+        </div>
+        <pre class="terminal-body"><code><span class="err">[ERROR] PYA-SEC-001</span> (/api/ai/generate:1): POST /api/ai/generate succeeded (HTTP 200) with zero Authorization/API-key credentials.
+<span class="err">[ERROR] PYA-SEC-002</span> (/api/files/{file_id}:1): DELETE /api/files/{file_id} returned HTTP 200 under X-Tenant-ID: foreign_tenant_probe.
+<span class="err">[ERROR] PYA-SEC-003</span> (/api/ai/generate:1): POST /api/ai/generate failed with HTTP 500 on 'negative_values' boundary probe.</code></pre>
+      </aside>
     </div>
   </header>
 
@@ -68,12 +141,13 @@ uv run pyanvil ratchet check --app my_app.main:app --lockfile pyanvil.lock.json 
       <div class="tab-panel" id="tab-bench">
         <table>
           <thead>
-            <tr><th>Metric</th><th>Gate 1/2 Claim</th><th>Bare-Metal / Verifier Result</th></tr>
+            <tr><th>Metric</th><th>Gate Claim</th><th>Verified Result</th></tr>
           </thead>
           <tbody>
-            <tr><td>AVX2 Slab Crossover (128 KiB)</td><td>&gt;= 2.5x vs memcpy</td><td><strong>2.99x</strong> vs C memcpy (<strong>10.71x</strong> vs Python copy)</td></tr>
-            <tr><td>EBR Pin Ordering (x86-64)</td><td>Release + Acquire</td><td>Caught StoreLoad UAF -&gt; <strong>SeqCst xchg (3.26 ns)</strong></td></tr>
-            <tr><td>EMA Hysteresis Controller</td><td>Settle &lt;= 15 ticks</td><td>Caught v1 deadlock &amp; v2 limit cycle -&gt; <strong>v3 [4096]</strong></td></tr>
+            <tr><td>Pure-Python &rarr; C-Buffer Crossover (16,384)</td><td>&gt;= 2.0&times; speedup</td><td><strong>2.47&times;</strong> speedup (<code>p99 = 171.4 us</code>)</td></tr>
+            <tr><td>Bare-Metal AVX2 Harness (128 KiB &ndash; 2 MiB)</td><td>&gt;= 2.5&times; vs memcpy</td><td><strong>2.99&times;&ndash;5.63&times;</strong> vs C memcpy (<strong>10.71&times;&ndash;22.29&times;</strong> vs Python copy)</td></tr>
+            <tr><td>EBR Pin Ordering (x86-64)</td><td>Release + Acquire</td><td>Caught StoreLoad UAF &rarr; <strong>SeqCst xchg (3.26 ns)</strong></td></tr>
+            <tr><td>EMA Hysteresis Controller</td><td>Settle &lt;= 15 ticks</td><td>Caught v1 deadlock &amp; v2 limit cycle &rarr; <strong>v3 [4096]</strong></td></tr>
           </tbody>
         </table>
       </div>

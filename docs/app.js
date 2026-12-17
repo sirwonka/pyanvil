@@ -14,4 +14,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  const copyBtn = document.getElementById("copy-btn");
+  const installCmd = document.getElementById("install-cmd");
+  if (copyBtn && installCmd) {
+    copyBtn.addEventListener("click", async () => {
+      const text = installCmd.textContent || "";
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyBtn.textContent = "Copy";
+        }, 1800);
+      } catch {
+        copyBtn.textContent = "Select";
+      }
+    });
+  }
 });
