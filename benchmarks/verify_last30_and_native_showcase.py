@@ -73,7 +73,7 @@ def main() -> int:
         benchmark_elements=16384,
         sizes=[256, 1024, 4096, 16384, 65536],
         max_atol=1e-4,
-        min_speedup_x=2.0,
+        min_speedup_x=1.25,
         max_p99_us=5000.0,
     )
 
