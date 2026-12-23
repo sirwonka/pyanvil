@@ -16,7 +16,7 @@ from pyanvil.models import (
     RatchetVerifyResult,
     RouteContract,
 )
-from pyanvil.target_loader import asgi_lifespan_client, load_symbol
+from pyanvil.target_loader import asgi_lifespan_client, load_symbol, workspace_path
 
 _DISCOVERY_EXCLUSIONS = {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
 
@@ -156,7 +156,7 @@ def lock_function_cases(
 
 
 async def _async_check_asgi_ratchet(
-    app: Any | None, lockfile: RatchetLockfile
+    app: Any | None, lockfile: RatchetLockfile, workspace_root: Path | None
 ) -> RatchetVerifyResult:
     findings: list[AuditFinding] = []
     checked_routes = 0
@@ -255,7 +255,7 @@ async def _async_check_asgi_ratchet(
 
     for fn_contract in lockfile.functions:
         checked_functions += 1
-        fn = load_symbol(fn_contract.target)
+        fn = load_symbol(fn_contract.target, workspace_root=workspace_root)
         for idx, case in enumerate(fn_contract.cases):
             t0 = time.perf_counter_ns()
             actual = fn(*case.args, **case.kwargs)
@@ -303,8 +303,12 @@ async def _async_check_asgi_ratchet(
     )
 
 
-def check_asgi_ratchet(app: Any | None, lock_path: Path) -> RatchetVerifyResult:
+def check_asgi_ratchet(
+    app: Any | None, lock_path: Path, *, workspace_root: Path | None = None
+) -> RatchetVerifyResult:
     """Replay locked routes and functions and fail on any contract regression."""
+    if workspace_root is not None:
+        lock_path = workspace_path(lock_path, workspace_root)
     raw = json.loads(lock_path.read_text(encoding="utf-8"))
     lockfile = RatchetLockfile.model_validate(raw)
-    return asyncio.run(_async_check_asgi_ratchet(app, lockfile))
+    return asyncio.run(_async_check_asgi_ratchet(app, lockfile, workspace_root))

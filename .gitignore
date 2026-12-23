@@ -18,3 +18,7 @@ build/
 *.obj
 *.lib
 *.exp
+*_artifacts/
+sessions/
+*.db*
+.env*

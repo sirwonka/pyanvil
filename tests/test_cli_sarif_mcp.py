@@ -127,12 +127,30 @@ def test_mcp_stdio_roundtrip_all_tools(tmp_path: Path) -> None:
 
     in_buf = io.StringIO("\n".join(json.dumps(r) for r in requests) + "\n")
     out_buf = io.StringIO()
-    serve_mcp_stdio(in_buf, out_buf)
+    serve_mcp_stdio(in_buf, out_buf, workspace_root=tmp_path, enable_execution=True)
 
     responses = [json.loads(line) for line in out_buf.getvalue().splitlines() if line.strip()]
     assert len(responses) == 6  # notification produces no response
     assert responses[0]["result"]["serverInfo"]["name"] == "pyanvil"
-    assert len(responses[1]["result"]["tools"]) == 4
+    assert responses[0]["result"]["serverInfo"]["version"] == "0.2.0"
+    tools = responses[1]["result"]["tools"]
+    assert len(tools) == 4
+    expected_hints = ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")
+    for tool in tools:
+        assert tool["inputSchema"]["additionalProperties"] is False
+        ann = tool["annotations"]
+        for hint in expected_hints:
+            assert hint in ann and type(ann[hint]) is bool
+        static = tool["name"] == "pyanvil_scan_source"
+        assert ann["readOnlyHint"] is static
+        assert ann["destructiveHint"] is (not static)
+        assert ann["idempotentHint"] is static
+        assert ann["openWorldHint"] is (not static)
+        assert isinstance(tool["description"], str)
+        assert "python" not in tool["inputSchema"]["properties"]
+
+    # The probe completed successfully even though its findings fail the gate.
+    assert all(r["result"]["isError"] is False for r in responses[2:])
 
     scan_payload = json.loads(responses[2]["result"]["content"][0]["text"])
     assert scan_payload["passed"] is True
@@ -145,3 +163,84 @@ def test_mcp_stdio_roundtrip_all_tools(tmp_path: Path) -> None:
 
     ctrl_payload = json.loads(responses[5]["result"]["content"][0]["text"])
     assert ctrl_payload["passed"] is True
+
+
+def test_mcp_hardening_duplicate_keys_bool_id_env_scrub_and_containment(
+    tmp_path: Path, monkeypatch
+) -> None:
+    ws_dir = tmp_path / "workspace"
+    ws_dir.mkdir()
+    outside_dir = tmp_path / "outside"
+    outside_dir.mkdir()
+    outside_file = outside_dir / "escape.py"
+    outside_file.write_text("X = 1\n", encoding="utf-8")
+
+    # App that attempts to leak STRIPE_SECRET_KEY from os.environ via /openapi.json or route
+    leak_app = ws_dir / "leak_check.py"
+    leak_app.write_text(
+        (
+            "import os\n"
+            "from fastapi import FastAPI\n"
+            "if os.environ.get('STRIPE_SECRET_KEY') or os.environ.get('GITHUB_TOKEN'):\n"
+            "    raise RuntimeError('SECRET LEAKED INTO CHILD WORKER')\n"
+            "app = FastAPI()\n"
+            "@app.get('/health')\n"
+            "async def health():\n"
+            "    return {'clean': True}\n"
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_live_should_never_leak")
+    monkeypatch.setenv("GITHUB_TOKEN", "ghp_should_never_leak")
+
+    raw_lines = [
+        '{"jsonrpc":"2.0","id":1,"id":2,"method":"ping"}',  # duplicate JSON key
+        json.dumps({"jsonrpc": "2.0", "id": True, "method": "ping"}),  # bool id rejected
+        json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {
+                    "name": "pyanvil_scan_source",
+                    "arguments": {"target": str(ws_dir), "extra": 1},
+                },
+            }
+        ),
+        json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {
+                    "name": "pyanvil_scan_source",
+                    "arguments": {"target": str(outside_file)},
+                },
+            }
+        ),
+        json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "id": 5,
+                "method": "tools/call",
+                "params": {
+                    "name": "pyanvil_probe_asgi",
+                    "arguments": {"app": f"{leak_app}:app"},
+                },
+            }
+        ),
+    ]
+    in_buf = io.StringIO("\n".join(raw_lines) + "\n")
+    out_buf = io.StringIO()
+    serve_mcp_stdio(in_buf, out_buf, workspace_root=ws_dir, enable_execution=True)
+
+    resps = [json.loads(ln) for ln in out_buf.getvalue().splitlines() if ln.strip()]
+    assert len(resps) == 5
+    assert resps[0]["error"]["code"] == -32600  # duplicate key
+    assert resps[1]["error"]["code"] == -32600  # bool id
+    assert resps[2]["result"]["isError"] is True  # additionalProperties: False
+    assert resps[3]["result"]["isError"] is True  # workspace containment block
+    assert "escapes workspace root" in resps[3]["result"]["content"][0]["text"]
+    assert resps[4]["result"]["isError"] is False  # env scrubbed cleanly, no RuntimeError!
+    probe_out = json.loads(resps[4]["result"]["content"][0]["text"])
+    assert probe_out["passed"] is True

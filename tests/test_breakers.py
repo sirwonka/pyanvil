@@ -118,3 +118,32 @@ def test_ast_scanner_clean_on_scoped_async_code(tmp_path: Path) -> None:
     )
     findings = scan_source_tree(tmp_path)
     assert findings == []
+
+
+def test_ast_scanner_rejects_symlink_target(tmp_path: Path, monkeypatch) -> None:
+    import pytest
+
+    real_file = tmp_path / "real.py"
+    real_file.write_text("X = 1\n", encoding="utf-8")
+    monkeypatch.setattr(Path, "is_symlink", lambda self: self == real_file)
+    with pytest.raises(ValueError, match="Refusing to scan symlinked target"):
+        scan_source_tree(real_file)
+
+
+def test_sql_scan_checks_each_where_predicate_and_whole_fstrings(tmp_path: Path) -> None:
+    source = tmp_path / "routes.py"
+    source.write_text(
+        "db.execute('DELETE FROM files')\n"
+        "db.execute('UPDATE files SET tenant_id = :t WHERE id = :f')\n"
+        "db.execute('DELETE FROM files WHERE id = :tenant_id -- tenant_id')\n"
+        "db.execute('DELETE FROM files WHERE tenant_id = :t; DELETE FROM files')\n"
+        "db.execute(f'DELETE FROM files WHERE id = {item} AND tenant_id = :t')\n",
+        encoding="utf-8",
+    )
+    assert [(f.rule_id, f.line) for f in scan_source_tree(source)] == [
+        ("PYA-SEC-004", 1),
+        ("PYA-SEC-004", 2),
+        ("PYA-SEC-004", 3),
+        ("PYA-SEC-004", 4),
+        ("PYA-SEC-005", 5),
+    ]

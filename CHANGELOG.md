@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0 (unreleased)
+
+- Use the distribution name `sirwonka-pyanvil` to avoid a PyPI name collision. Keep the existing CLI and Python import.
+- Added registry launch metadata and a local agent skill.
+- Restricted MCP path resolution, worker environments and dynamic execution.
+- Tightened JSON-RPC validation and separated completed checks from tool failures.
+
 ## v0.1.0 (2026-12-13)
 
 - Initial public release of `pyanvil` (`Apache-2.0`).

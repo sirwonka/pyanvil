@@ -15,3 +15,7 @@
 ## 4. Module-Scope Pydantic Models Under PEP 563
 - **Choice:** Keep all `BaseModel` subclasses at module scope with `ConfigDict(extra="forbid")`.
 - **Why:** Avoids FastAPI OpenAPI schema resolution failures under `from __future__ import annotations`.
+
+## 5. MCP Tool Annotations, Workspace Containment & Secret-Scrubbed Subprocess Probing (`v0.2.0`)
+- **Choice:** Declare explicit 4-boolean MCP `annotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) + `additionalProperties: False` on all 4 MCP tools, reject duplicate JSON keys and boolean JSON-RPC IDs, guard `scan_source_tree` against symlinks, and execute MCP ASGI/controller checks inside an allowlisted-environment child Python worker (`STRICT_ENV_ALLOWLIST`) scoped to `--workspace-root`.
+- **Why** Dynamic tools can trigger application side effects. Only the server operator may enable them or choose an interpreter. Resolve workspace targets before import, bootstrap the worker in isolated mode and exclude ambient Python search paths.

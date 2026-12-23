@@ -3,12 +3,12 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pyanvil"
-version = "0.1.0"
+name = "sirwonka-pyanvil"
+version = "0.2.0"
 description = "Deterministic Python Last-30% behavioral ratchet, ASGI/FastAPI SaaS breaker, Spec-to-Benchmark native crossover verifier, SARIF 2.1.0 gate & stdio MCP server"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-keywords = ["python", "mcp", "fastapi", "testing", "sarif", "security", "benchmarking", "static-analysis", "ai-coding", "ci-gate"]
+keywords = ["python", "mcp", "mcp-server", "fastapi", "testing", "sarif", "security", "benchmarking", "static-analysis", "ai-coding", "ci-gate"]
 requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.27",
@@ -31,6 +31,7 @@ dev = [
 
 [project.scripts]
 pyanvil = "pyanvil.cli:main"
+sirwonka-pyanvil = "pyanvil.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pyanvil"]

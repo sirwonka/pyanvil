@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from pyanvil.models import AuditFinding
-from pyanvil.target_loader import asgi_lifespan_client
+from pyanvil.target_loader import asgi_lifespan_client, is_link, reject_symlink_chain
 
 _COST_PATH_TOKENS = (
     "ai",
@@ -27,19 +27,31 @@ _COST_PATH_TOKENS = (
 )
 
 _TENANT_RESOURCE_TOKENS = ("files", "documents", "projects", "tenants", "accounts", "records")
-_TENANT_SCOPE_COLUMNS = ("tenant_id", "user_id", "owner_id", "org_id", "account_id")
+_SCOPE_COLUMN = re.compile(r"(?<![:\w])(?:tenant|user|owner|org|account)_id\b", re.I)
+_DESTRUCTIVE_SQL = re.compile(
+    r"\b(?:delete\s+from|update\s+\S+(?:\s+(?:as\s+)?\w+)?\s+set)\s", re.I
+)
 _SKIP_DIRS = {".venv", "__pycache__", ".git", ".pytest_cache", ".ruff_cache", "dist", "build"}
 
 
 def _iter_python_files(target: Path) -> list[Path]:
+    reject_symlink_chain(target.absolute().parent)
+    if is_link(target):
+        raise ValueError(f"Refusing to scan symlinked target path: {target}")
+    if not target.exists():
+        raise FileNotFoundError(f"Target path does not exist: {target}")
     if target.is_file():
         return [target] if target.suffix == ".py" else []
+    if not target.is_dir():
+        raise ValueError("Expected a regular file or directory")
     files: list[Path] = []
-    for path in sorted(target.rglob("*.py")):
-        if any(part in _SKIP_DIRS for part in path.parts):
-            continue
-        files.append(path)
-    return files
+    for parent, dirs, names in target.walk():
+        dirs[:] = [d for d in dirs if d not in _SKIP_DIRS and not is_link(parent / d)]
+        for name in names:
+            path = parent / name
+            if path.suffix == ".py" and not is_link(path) and path.is_file():
+                files.append(path)
+    return sorted(files)
 
 
 def _call_dotted_name(node: ast.Call) -> str:
@@ -138,11 +150,14 @@ class _SourceVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def _check_sql_text(self, text: str, lineno: int, is_fstring: bool) -> None:
-        upper = text.upper()
-        if ("DELETE FROM " in upper or "UPDATE " in upper) and "WHERE " in upper:
-            lower = text.lower()
-            has_scope = any(col in lower for col in _TENANT_SCOPE_COLUMNS)
-            if not has_scope:
+        # A column in SET, a placeholder, or a comment is not a tenant predicate.
+        sql = re.sub(r"'(?:''|[^'])*'|--[^\n]*|/\*.*?\*/", " ", text, flags=re.S)
+        for statement in sql.split(";"):
+            destructive = _DESTRUCTIVE_SQL.search(statement)
+            if destructive is None:
+                continue
+            where = re.split(r"\bwhere\b", statement[destructive.end():], maxsplit=1, flags=re.I)
+            if len(where) < 2 or not _SCOPE_COLUMN.search(where[1]):
                 self.findings.append(
                     AuditFinding(
                         rule_id="PYA-SEC-004",
@@ -154,13 +169,11 @@ class _SourceVisitor(ast.NodeVisitor):
                         ),
                         file_path=self.rel_path,
                         line=lineno,
-                        remediation=(
-                            "Add 'AND tenant_id = :tenant_id' (or owner_id) to WHERE."
-                        ),
+                        remediation=("Add 'AND tenant_id = :tenant_id' (or owner_id) to WHERE."),
                     )
                 )
-        if is_fstring and any(
-            kw in upper for kw in ("SELECT ", "DELETE FROM ", "UPDATE ", "INSERT INTO ")
+        if is_fstring and re.search(
+            r"\b(?:select|delete\s+from|update|insert\s+into)\s", sql, re.I
         ):
             self.findings.append(
                 AuditFinding(
@@ -184,14 +197,18 @@ class _SourceVisitor(ast.NodeVisitor):
             for v in node.values
         )
         self._check_sql_text(raw, node.lineno, is_fstring=True)
-        self.generic_visit(node)
+        # Literal fragments are not independent statements.
+        for value in node.values:
+            if isinstance(value, ast.FormattedValue):
+                self.visit(value)
 
 
 def scan_source_tree(target: Path) -> list[AuditFinding]:
     """Scan Python source files for async blockers, N+1 loops, and unscoped/interpolated SQL."""
     findings: list[AuditFinding] = []
+    files = _iter_python_files(target)
     base = target if target.is_dir() else target.parent
-    for py_file in _iter_python_files(target):
+    for py_file in files:
         source = py_file.read_text(encoding="utf-8")
         tree = ast.parse(source, filename=str(py_file))
         rel = str(py_file.relative_to(base)) if py_file.is_relative_to(base) else py_file.name
@@ -217,9 +234,7 @@ async def _async_probe_asgi_security(app: Any) -> list[AuditFinding]:
                     ),
                     file_path="/openapi.json",
                     line=1,
-                    remediation=(
-                        "Ensure FastAPI/ASGI OpenAPI schema is enabled for staging/CI."
-                    ),
+                    remediation=("Ensure FastAPI/ASGI OpenAPI schema is enabled for staging/CI."),
                 )
             )
             return findings

@@ -15,7 +15,7 @@ from pyanvil.mcp_server import serve_mcp_stdio
 from pyanvil.models import AuditFinding
 from pyanvil.ratchet import check_asgi_ratchet, lock_asgi_routes
 from pyanvil.sarif import write_sarif
-from pyanvil.target_loader import load_symbol
+from pyanvil.target_loader import load_symbol, workspace_path
 
 
 def _write_json(path: Path, data: Any) -> None:
@@ -67,6 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_probe.add_argument(
         "--app", required=True, help="Target app spec ('module:app' or 'file.py:app')"
     )
+    p_probe.add_argument("--python", help="Optional Python executable for isolated cross-venv run")
     p_probe.add_argument("--sarif", help="Write SARIF 2.1.0 report to path")
     p_probe.add_argument("--json", help="Write JSON findings to path")
     p_probe.add_argument(
@@ -105,7 +106,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--ci-gate", action="store_true", help="Exit 1 if benchmark contract fails"
     )
 
-    sub.add_parser("mcp", help="Start stdio JSON-RPC 2.0 MCP server for AI coding agents")
+    p_mcp = sub.add_parser("mcp", help="Start stdio JSON-RPC 2.0 MCP server for AI coding agents")
+    p_mcp.add_argument(
+        "--enable-execution", action="store_true", help="Allow running trusted workspace code"
+    )
+    p_mcp.add_argument("--python", help="Path of the trusted Python interpreter for MCP workers")
+    p_mcp.add_argument(
+        "--workspace-root",
+        default=None,
+        help="Restrict MCP file/module paths to workspace root (defaults to current directory)",
+    )
     return parser
 
 
@@ -118,8 +128,16 @@ def main(argv: list[str] | None = None) -> int:
         return _emit_findings(findings, args.sarif, args.json, args.ci_gate)
 
     if args.command == "probe":
-        app = load_symbol(args.app)
-        findings = probe_asgi_security(app)
+        if args.python:
+            from pyanvil.target_loader import run_isolated_worker
+
+            payload = run_isolated_worker(
+                "probe_asgi", {"app": args.app}, python_executable=args.python
+            )
+            findings = [AuditFinding.model_validate(item) for item in payload["findings"]]
+        else:
+            app = load_symbol(args.app)
+            findings = probe_asgi_security(app)
         return _emit_findings(findings, args.sarif, args.json, args.ci_gate)
 
     if args.command == "ratchet":
@@ -157,7 +175,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if (args.ci_gate and not passed) else 0
 
     if args.command == "mcp":
-        serve_mcp_stdio()
+        ws_root = workspace_path(Path("."), Path(args.workspace_root or "."))
+        if not ws_root.is_dir():
+            parser.error("--workspace-root must be a directory")
+        serve_mcp_stdio(
+            workspace_root=ws_root,
+            enable_execution=args.enable_execution,
+            python_executable=args.python,
+        )
         return 0
 
     return 1

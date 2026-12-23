@@ -13,7 +13,7 @@
 
 **Deterministic "Last-30%" Ratchet, SaaS Security Breaker & Native Speed Gate for AI-Built Python ([Live Docs](https://sirwonka.github.io/pyanvil/)).**
 
-Vibe coding gets FastAPI and Python prototypes to 70% fast, then stalls when AI coding agents introduce silent regressions, unauthenticated bill-burner endpoints, or $O(N)$ event-loop stalls. `pyanvil` replaces stochastic *"AI reviewing AI"* with **deterministic regression testing, AST/ASGI security probing, native speed falsification, and a zero-dependency stdio MCP server** (`pyanvil mcp`) so Claude Code, Cursor, Codex, and Antigravity cannot finish until your code passes real runtime gates.
+Vibe coding gets FastAPI and Python prototypes to 70% fast, then stalls when AI coding agents introduce silent regressions, unauthenticated bill-burner endpoints, or $O(N)$ event-loop stalls. `pyanvil` replaces stochastic *"AI reviewing AI"* with **deterministic regression testing, AST/ASGI security probing, native speed falsification, and a stdio MCP server with no MCP SDK dependency** (`pyanvil mcp`) so Claude Code, Cursor, Codex, and Antigravity cannot finish until your code passes real runtime gates.
 
 ---
 
@@ -50,6 +50,10 @@ uv run python benchmarks/verify_last30_and_native_showcase.py
 
 ---
 
+## Distribution name
+
+The wheel distribution is `sirwonka-pyanvil`. The CLI and Python import remain `pyanvil`. The unqualified PyPI project `pyanvil` belongs to an unrelated library. Use an isolated environment and this checkout until a release is available.
+
 ## Wire Into Claude Code / Cursor / Antigravity (MCP Server)
 
 Add `pyanvil` as a local `stdio` MCP server so your AI agent runs deterministic gates automatically before finishing edits:
@@ -65,11 +69,12 @@ Add `pyanvil` as a local `stdio` MCP server so your AI agent runs deterministic 
 }
 ```
 
-Exposed MCP tools:
-- `pyanvil_scan_source` — AST check for `time.sleep`/`requests` in `async def`, N+1 loops, unscoped `DELETE`/`UPDATE`, and f-string SQL.
-- `pyanvil_probe_asgi` — Live in-memory ASGI probing for unauthenticated cost/AI/billing routes, cross-tenant IDOR, and `500` edge-case crashes.
-- `pyanvil_ratchet_check` — Replays `pyanvil.lock.json` to block any status, field, type, or latency regression.
-- `pyanvil_verify_control_law` — Falsifies adaptive batch/rate controllers under bursty disturbances for deadlocks and limit cycles.
+Start in the target workspace or pass `--workspace-root`. Static scans work by default. Enable dynamic MCP checks only for trusted, disposable fixtures with `pyanvil mcp --enable-execution`. The operator can add `--python` to select a trusted interpreter. Dynamic checks can change state or access the network through target code. See [SECURITY.md](SECURITY.md).
+
+- `pyanvil_scan_source` (`readOnlyHint: true`) — Pure AST check for `time.sleep`/`requests` in `async def`, N+1 loops, unscoped `DELETE`/`UPDATE`, and f-string SQL.
+- `pyanvil_probe_asgi` (`readOnlyHint: false`) — Isolated subprocess ASGI probing for unauthenticated cost/AI/billing routes, cross-tenant IDOR, and `500` edge-case crashes.
+- `pyanvil_ratchet_check` (`readOnlyHint: false`) — Replays `pyanvil.lock.json` to block any status, field, type, or latency regression.
+- `pyanvil_verify_control_law` (`readOnlyHint: false`) — Falsifies adaptive batch/rate controllers under bursty disturbances for deadlocks and limit cycles.
 
 ---
 
@@ -102,3 +107,5 @@ Our Spec-to-Silicon gate was validated on bare-metal x86-64 (`MSVC cl.exe /O2 /a
 `pyanvil` core CLI, AST/ASGI breakers, behavioral ratchet, SARIF 2.1.0, and stdio MCP server are **Apache-2.0 open source**.
 
 Building a high-throughput Python product or R&D kernel and want automated `PyO3`/C++ SIMD offload packs, pre-launch signed SaaS audit scorecards, or multi-arch CI runners? Email **[sirwonka.dev@gmail.com](mailto:sirwonka.dev@gmail.com?subject=PyAnvil%20Pro%20%2F%20R%26D%20Inquiry)**.
+
+<!-- mcp-name: io.github.sirwonka/pyanvil -->
